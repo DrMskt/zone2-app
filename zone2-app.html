@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zone 2 — Sub-5 Marathon Companion</title>
+  <!-- Load Tailwind CSS for mobile-first responsive layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Chart.js for live progress and weekly mileage charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            slate950: '#090d16',
+            slate900: '#0f172a',
+            slate850: '#162033',
+            z2lime: '#a3e635',
+            z2emerald: '#10b981',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Ensure smooth touch targets and prevent unwanted horizontal overflow */
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #070b12;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tabular-nums-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle unlock pulse animation */
+    @keyframes z2Pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.35); }
+      50% { transform: scale(1.02); box-shadow: 0 0 0 12px rgba(163, 230, 53, 0); }
+    }
+
+    .unlock-btn-pulse {
+      animation: z2Pulse 2.4s infinite ease-in-out;
+    }
+
+    /* Custom subtle scrollbars inside phone viewport */
+    .phone-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .phone-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center sm:p-4 bg-[#070b12]">
+
+  <!-- Mobile-First App Shell: Full width on narrow phones, centered phone viewport on desktop -->
+  <div id="appShell" class="relative w-full max-w-[430px] min-h-screen sm:min-h-[780px] sm:h-[88vh] sm:max-h-[900px] bg-slate-950 sm:rounded-[34px] sm:border sm:border-slate-800 sm:shadow-[0_25px_80px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden">
+
+    <!-- TAP / CLICK TO UNLOCK SCREEN -->
+    <section id="unlockScreen" class="absolute inset-0 z-40 flex flex-col justify-between p-6 bg-gradient-to-b from-slate-900 via-slate-950 to-[#070b12] transition-opacity duration-300">
+      <div class="flex items-center justify-between pt-2">
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-lime-400/10 text-lime-300 border border-lime-400/25">
+          <span class="w-2 h-2 rounded-full bg-lime-400"></span>
+          SUB-5 MARATHON EDITION
+        </span>
+        <span class="text-xs font-mono text-slate-400">26 WKS · 130 SESSIONS</span>
+      </div>
+
+      <div class="my-auto text-center space-y-5 py-6">
+        <div class="mx-auto w-20 h-20 rounded-3xl bg-gradient-to-br from-lime-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-lime-500/20">
+          <!-- Athletic stride / Zone 2 SVG emblem -->
+          <svg class="w-11 h-11 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+
+        <div class="space-y-2">
+          <h1 class="text-4xl font-extrabold tracking-tight text-white">Zone 2</h1>
+          <p class="text-sm font-medium text-lime-300">Sub-5:00:00 Marathon Plan Companion</p>
+          <p class="text-xs text-slate-400 max-w-[300px] mx-auto leading-relaxed">
+            Dec 14, 2026 – Jun 13, 2027 · 35-min 5K baseline · Start Z2 ~9:45/km → Goal ~7:00–7:05/km. Log completions &amp; watch live progress.
+          </p>
+        </div>
+
+        <!-- Quick plan stats preview on lock screen -->
+        <div class="grid grid-cols-3 gap-2 max-w-[340px] mx-auto pt-2 text-left">
+          <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Baseline</div>
+            <div class="text-sm font-bold text-white tabular-nums-mono mt-0.5">35m 5K</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Start Z2</div>
+            <div class="text-sm font-bold text-lime-300 tabular-nums-mono mt-0.5">9:45/km</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Target</div>
+            <div class="text-sm font-bold text-emerald-300 tabular-nums-mono mt-0.5">&lt;5:00:00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-3 pb-2">
+        <button
+          id="unlockBtn"
+          type="button"
+          class="unlock-btn-pulse w-full min-h-[54px] px-5 py-3.5 rounded-2xl bg-lime-400 hover:bg-lime-300 active:scale-[0.99] text-slate-950 font-bold text-base tracking-tight flex items-center justify-center gap-2.5 transition cursor-pointer"
+        >
+          <span>Tap to Unlock Zone 2</span>
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+          </svg>
+        </button>
+        <p class="text-[11px] text-center text-slate-500">
+          Offline-ready session reporting · No GPS, notifications, login, or ads
+        </p>
+      </div>
+    </section>
+
+    <!-- MAIN UNLOCKED APP -->
+    <div id="mainApp" class="flex-1 flex flex-col min-h-0 opacity-0 pointer-events-none transition-opacity duration-300">
+
+      <!-- Top Header Bar -->
+      <header class="shrink-0 px-4 pt-3.5 pb-3 bg-slate-950/95 border-b border-slate-800/90 backdrop-blur flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-lime-400 shrink-0"></span>
+            <h2 class="text-base font-extrabold tracking-tight text-white truncate">Zone 2</h2>
+            <span id="headerCompletionBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums-mono bg-lime-400/15 text-lime-300 border border-lime-400/30">
+              0%
+            </span>
+          </div>
+          <p id="headerSubtext" class="text-[11px] text-slate-400 truncate mt-0.5">
+            26-Week Sub-5 Marathon · Dec 2026–Jun 2027
+          </p>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- System / Edge Cases & Recovery Modal Button -->
+          <button
+            id="systemModalBtn"
+            type="button"
+            title="System, Reset & Recovery Tools"
+            class="min-w-[44px] min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+
+          <!-- Lock Screen Button -->
+          <button
+            id="lockBtn"
+            type="button"
+            title="Lock Zone 2"
+            class="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-lime-300 flex items-center justify-center gap-1 text-xs font-semibold transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span class="hidden xs:inline sm:inline">Lock</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Inline Status / Toast Banner (replaces alert()) -->
+      <div id="statusBanner" class="hidden px-4 py-2 text-xs font-medium flex items-center justify-between gap-2 bg-emerald-950/90 text-emerald-200 border-b border-emerald-700/50">
+        <span id="statusBannerText">Saved</span>
+        <button id="dismissBannerBtn" type="button" class="text-emerald-300 hover:text-white font-bold px-1.5 py-0.5">✕</button>
+      </div>
+
+      <!-- Scrollable Content Area -->
+      <main id="scrollContainer" class="flex-1 overflow-y-auto phone-scroll px-3.5 py-3.5 space-y-4">
+
+        <!-- TAB 1: PLAN & CALENDAR VIEW -->
+        <section id="viewPlanCalendar" class="space-y-3.5">
+
+          <!-- Phase & Week Selector Card -->
+          <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div id="activePhaseBadge" class="text-[11px] font-bold uppercase tracking-wider text-lime-400">
+                  Phase 1 · Base Rebuild
+                </div>
+                <div id="activeWeekRangeLabel" class="text-sm font-bold text-white mt-0.5">
+                  Week 01 · Dec 14 – Dec 20, 2026
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Week Vol</div>
+                <div id="activeWeekVolLabel" class="text-xs font-bold text-slate-200 tabular-nums-mono">
+                  0.0 / 12.0 km
+                </div>
+              </div>
+            </div>
+
+            <!-- Phase Filter Pills -->
+            <div class="flex gap-1.5 overflow-x-auto pb-1">
+              <button data-phase="ALL" type="button" class="phase-pill shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition cursor-pointer">All Phases</button>
+              <button data-phase="Phase 1" type="button" class="phase-pill shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition cursor-pointer">P1 Base (W1-8)</button>
+              <button data-phase="Phase 2" type="button" class="phase-pill shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition cursor-pointer">P2 Aerobic (W9-14)</button>
+              <button data-phase="Phase 3" type="button" class="phase-pill shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition cursor-pointer">P3 Marathon (W15-22)</button>
+              <button data-phase="Phase 4" type="button" class="phase-pill shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition cursor-pointer">P4 Taper (W23-26)</button>
+            </div>
+
+            <!-- Week Stepper + Dropdown -->
+            <div class="flex items-center gap-2">
+              <button
+                id="prevWeekBtn"
+                type="button"
+                aria-label="Previous week"
+                class="min-w-[44px] min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center font-bold transition cursor-pointer"
+              >
+                ‹
+              </button>
+              <select
+                id="weekSelect"
+                aria-label="Select training week"
+                class="flex-1 min-h-[44px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs font-semibold text-slate-100 focus:outline-none focus:border-lime-400"
+              ></select>
+              <button
+                id="nextWeekBtn"
+                type="button"
+                aria-label="Next week"
+                class="min-w-[44px] min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center font-bold transition cursor-pointer"
+              >
+                ›
+              </button>
+            </div>
+          </div>
+
+          <!-- Weekly Calendar Strip (5 or 7 days in selected week) -->
+          <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-200">Week Schedule</span>
+              <button
+                id="showAllWeekTasksBtn"
+                type="button"
+                class="text-[11px] font-semibold text-lime-400 hover:text-lime-300 px-2 py-1 rounded-lg bg-lime-400/10 transition cursor-pointer"
+              >
+                Show All Week Sessions
+              </button>
+            </div>
+
+            <!-- Calendar Day Cards Grid -->
+            <div id="calendarDaysGrid" class="grid grid-cols-5 gap-1.5"></div>
+          </div>
+
+          <!-- Task List Filter & Status Bar -->
+          <div class="flex items-center justify-between gap-2 px-0.5">
+            <h3 id="taskListHeading" class="text-sm font-bold text-white">Week 01 Tasks</h3>
+            <div class="flex items-center gap-1">
+              <button data-status-filter="ALL" type="button" class="status-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer">All</button>
+              <button data-status-filter="Pending" type="button" class="status-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer">Pending</button>
+              <button data-status-filter="Done" type="button" class="status-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer">Done</button>
+            </div>
+          </div>
+
+          <!-- Task Cards Container -->
+          <div id="taskCardsList" class="space-y-2.5 pb-2"></div>
+        </section>
+
+        <!-- TAB 2: LIVE CHART & ANALYTICS VIEW -->
+        <section id="viewLiveChart" class="hidden space-y-3.5 pb-2">
+
+          <!-- Live KPI Summary Grid -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
+              <div class="text-[11px] font-medium text-slate-400">Sessions Completed</div>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span id="kpiSessionsDone" class="text-2xl font-extrabold text-white tabular-nums-mono">0</span>
+                <span id="kpiSessionsTotal" class="text-xs font-mono text-slate-400">/ 130</span>
+              </div>
+              <div id="kpiCompletionPct" class="text-xs font-bold text-lime-400 tabular-nums-mono mt-1">0.0% overall</div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
+              <div class="text-[11px] font-medium text-slate-400">Completed vs Planned km</div>
+              <div class="flex items-baseline gap-1 mt-1">
+                <span id="kpiKmDone" class="text-2xl font-extrabold text-lime-300 tabular-nums-mono">0.0</span>
+                <span class="text-xs font-mono text-slate-400">km</span>
+              </div>
+              <div id="kpiKmPlanned" class="text-[11px] font-mono text-slate-400 mt-1">of 0.0 km planned</div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
+              <div class="text-[11px] font-medium text-slate-400">Runs Completed</div>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span id="kpiRunsDone" class="text-2xl font-extrabold text-emerald-300 tabular-nums-mono">0</span>
+                <span id="kpiRunsTotal" class="text-xs font-mono text-slate-400">runs</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-1">Z2 · Tempo · Long</div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
+              <div class="text-[11px] font-medium text-slate-400">Skipped Sessions</div>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span id="kpiSkippedCount" class="text-2xl font-extrabold text-amber-300 tabular-nums-mono">0</span>
+                <span class="text-xs font-mono text-slate-400">logged</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-1">Adjust anytime in Plan</div>
+            </div>
+          </div>
+
+          <!-- Chart 1: Weekly Planned vs Completed km -->
+          <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white">Weekly Mileage: Planned vs Actual</h3>
+                <p class="text-[11px] text-slate-400">Updates live as you report completed runs</p>
+              </div>
+            </div>
+
+            <!-- Zoom Range Selector -->
+            <div class="grid grid-cols-4 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+              <button data-zoom="W01-W08" type="button" class="chart-zoom-btn py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer">W01–08</button>
+              <button data-zoom="W09-W16" type="button" class="chart-zoom-btn py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer">W09–16</button>
+              <button data-zoom="W17-W26" type="button" class="chart-zoom-btn py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer">W17–26</button>
+              <button data-zoom="ALL" type="button" class="chart-zoom-btn py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer">All 26</button>
+            </div>
+
+            <div class="relative w-full h-[225px]">
+              <canvas id="weeklyMileageChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Phase Completion Breakdown -->
+          <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">Phase Completion Progress</h3>
+              <p class="text-[11px] text-slate-400">Completed sessions across all 4 marathon phases</p>
+            </div>
+            <div class="relative w-full h-[195px]">
+              <canvas id="phaseProgressChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Phase Detail Rows -->
+          <div id="phaseBreakdownCards" class="space-y-2"></div>
+        </section>
+
+      </main>
+
+      <!-- Bottom Navigation Bar (2 Primary Tabs + Quick Jump) -->
+      <nav class="shrink-0 grid grid-cols-2 gap-2 p-2.5 bg-slate-950 border-t border-slate-800">
+        <button
+          id="tabPlanBtn"
+          type="button"
+          class="min-h-[46px] rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>Plan &amp; Tasks</span>
+        </button>
+
+        <button
+          id="tabChartBtn"
+          type="button"
+          class="min-h-[46px] rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>Live Chart</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- SYSTEM, RESET & ERROR SIMULATOR MODAL -->
+    <div id="systemModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="w-full max-w-[390px] rounded-2xl bg-slate-900 border border-slate-700 p-4 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div>
+            <h3 class="text-sm font-bold text-white">System, Data &amp; Edge-Case Lab</h3>
+            <p class="text-[11px] text-slate-400">Manage storage or test error recovery</p>
+          </div>
+          <button id="closeSystemModalBtn" type="button" class="min-w-[36px] min-h-[36px] rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold">✕</button>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+            <div class="font-semibold text-slate-200">Plan &amp; Sample Progress</div>
+            <p class="text-[11px] text-slate-400">
+              Restores all 130 sessions and resets progress to pre-loaded sample data (W01 Mon Rest, W01 Tue Easy Run 3.0 km Done, W01 Wed Strength Done).
+            </p>
+            <button
+              id="resetPlanDataBtn"
+              type="button"
+              class="mt-2 w-full min-h-[42px] rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 font-semibold transition cursor-pointer"
+            >
+              Reset Plan Data to Default Sample
+            </button>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+            <div class="font-semibold text-slate-200">Error / Corrupted State Simulator</div>
+            <p class="text-[11px] text-slate-400">
+              Simulates corrupted saved data or invalid input recovery so you can verify safe fallbacks without crashing.
+            </p>
+            <button
+              id="simulateCorruptBtn"
+              type="button"
+              class="mt-2 w-full min-h-[42px] rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 font-semibold transition cursor-pointer"
+            >
+              Simulate Corrupted Storage &amp; Auto-Recover
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- APPLICATION LOGIC & 130-SESSION 26-WEEK MARATHON PLAN DATA -->
+  <script>
+    /**
+     * -------------------------------------------------------------------------
+     * 1. COMPLETE 26-WEEK SUB-5 MARATHON PLAN DATASET (130 SESSIONS, W01–W26)
+     *    Dec 14, 2026 – Jun 13, 2027
+     *    Baseline: 35-Min 5K | Start Z2: ~9:45/km | Goal: <5:00:00 (~7:00-7:05/km)
+     * -------------------------------------------------------------------------
+     */
+    const BASE_PLAN_SESSIONS = [
+      // WEEK 01 (Dec 14 - Dec 18, 2026) - Phase 1: Base Rebuild (12.0 km)
+      { id: "W01-MON", week: 1, weekLabel: "W01", date: "2026-12-14", day: "Mon", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Rest", title: "Rest & Mobility Reset", targetKm: 0, pace: "—", fuel: "Hydrate + light hip/ankle mobility", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W01-TUE", week: 1, weekLabel: "W01", date: "2026-12-15", day: "Tue", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 3 km", targetKm: 3.0, pace: "9:45/km", fuel: "Light snack 60m prior · water post", status: "Done", actualKm: 3.0, rpe: 4, note: "Smooth conversational effort" },
+      { id: "W01-WED", week: 1, weekLabel: "W01", date: "2026-12-16", day: "Wed", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Strength", title: "Runner Strength & Core (30m)", targetKm: 0, pace: "—", fuel: "Protein + complex carbs within 60m", status: "Done", actualKm: 0, rpe: 5, note: "Single-leg glutes, calves & core" },
+      { id: "W01-THU", week: 1, weekLabel: "W01", date: "2026-12-17", day: "Thu", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 4 km", targetKm: 4.0, pace: "9:45/km", fuel: "Sip water pre-run · balanced dinner", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W01-SAT", week: 1, weekLabel: "W01", date: "2026-12-19", day: "Sat", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 5 km", targetKm: 5.0, pace: "9:45–9:55/km", fuel: "Carb breakfast 90m prior · electrolytes", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 02 (Dec 21 - Dec 26, 2026) - Phase 1: Base Rebuild (14.0 km)
+      { id: "W02-MON", week: 2, weekLabel: "W02", date: "2026-12-21", day: "Mon", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Rest", title: "Rest & Recovery", targetKm: 0, pace: "—", fuel: "Steady hydration + protein", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W02-TUE", week: 2, weekLabel: "W02", date: "2026-12-22", day: "Tue", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 3.5 km", targetKm: 3.5, pace: "9:40/km", fuel: "Light carbs 45–60m before", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W02-WED", week: 2, weekLabel: "W02", date: "2026-12-23", day: "Wed", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Strength", title: "Runner Strength & Stability (35m)", targetKm: 0, pace: "—", fuel: "Recovery meal post-session", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W02-THU", week: 2, weekLabel: "W02", date: "2026-12-24", day: "Thu", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 4.5 km", targetKm: 4.5, pace: "9:40/km", fuel: "Water + banana/toast if morning", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W02-SAT", week: 2, weekLabel: "W02", date: "2026-12-26", day: "Sat", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 6 km", targetKm: 6.0, pace: "9:40–9:50/km", fuel: "Pre-run oats/banana · post carb+protein", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 03 (Dec 28, 2026 - Jan 2, 2027) - Phase 1: Base Rebuild (16.0 km)
+      { id: "W03-MON", week: 3, weekLabel: "W03", date: "2026-12-28", day: "Mon", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Rest", title: "Rest & Foam Roll", targetKm: 0, pace: "—", fuel: "Hydrate + balanced meals", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W03-TUE", week: 3, weekLabel: "W03", date: "2026-12-29", day: "Tue", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 4 km", targetKm: 4.0, pace: "9:35/km", fuel: "Light pre-run snack", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W03-WED", week: 3, weekLabel: "W03", date: "2026-12-30", day: "Wed", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Strength", title: "Runner Strength & Core (35m)", targetKm: 0, pace: "—", fuel: "Post-session protein", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W03-THU", week: 3, weekLabel: "W03", date: "2026-12-31", day: "Thu", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 5 km", targetKm: 5.0, pace: "9:35/km", fuel: "Hydrate well before & after", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W03-SAT", week: 3, weekLabel: "W03", date: "2027-01-02", day: "Sat", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 7 km", targetKm: 7.0, pace: "9:35–9:45/km", fuel: "Carb breakfast 90m prior · water", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 04 (Jan 4 - Jan 9, 2027) - Phase 1: Base Rebuild (14.0 km Cutback/Consolidation)
+      { id: "W04-MON", week: 4, weekLabel: "W04", date: "2027-01-04", day: "Mon", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Rest", title: "Rest & Mobility", targetKm: 0, pace: "—", fuel: "Hydrate + whole foods", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W04-TUE", week: 4, weekLabel: "W04", date: "2027-01-05", day: "Tue", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 3.5 km", targetKm: 3.5, pace: "9:30/km", fuel: "Light snack if >60m since meal", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W04-WED", week: 4, weekLabel: "W04", date: "2027-01-06", day: "Wed", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Strength", title: "Runner Strength & Mobility (30m)", targetKm: 0, pace: "—", fuel: "Balanced post-workout meal", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W04-THU", week: 4, weekLabel: "W04", date: "2027-01-07", day: "Thu", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 4.5 km", targetKm: 4.5, pace: "9:30/km", fuel: "Steady fluids pre/post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W04-SAT", week: 4, weekLabel: "W04", date: "2027-01-09", day: "Sat", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 6 km", targetKm: 6.0, pace: "9:30–9:40/km", fuel: "Carb breakfast + post recovery", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 05 (Jan 11 - Jan 16, 2027) - Phase 1: Base Rebuild (18.0 km)
+      { id: "W05-MON", week: 5, weekLabel: "W05", date: "2027-01-11", day: "Mon", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Rest", title: "Rest & Recovery", targetKm: 0, pace: "—", fuel: "Hydrate + rest", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W05-TUE", week: 5, weekLabel: "W05", date: "2027-01-12", day: "Tue", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 4.5 km", targetKm: 4.5, pace: "9:25/km", fuel: "Light carbs prior", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W05-WED", week: 5, weekLabel: "W05", date: "2027-01-13", day: "Wed", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Strength", title: "Runner Strength & Core (35m)", targetKm: 0, pace: "—", fuel: "Protein + carbs post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W05-THU", week: 5, weekLabel: "W05", date: "2027-01-14", day: "Thu", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 5.5 km", targetKm: 5.5, pace: "9:25/km", fuel: "Hydrate + easy fuel", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W05-SAT", week: 5, weekLabel: "W05", date: "2027-01-16", day: "Sat", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 8 km", targetKm: 8.0, pace: "9:25–9:35/km", fuel: "Carb pre-fuel · sip fluids", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 06 (Jan 18 - Jan 23, 2027) - Phase 1: Base Rebuild (20.0 km)
+      { id: "W06-MON", week: 6, weekLabel: "W06", date: "2027-01-18", day: "Mon", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Rest", title: "Rest & Mobility", targetKm: 0, pace: "—", fuel: "Hydrate + balanced meals", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W06-TUE", week: 6, weekLabel: "W06", date: "2027-01-19", day: "Tue", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 5 km", targetKm: 5.0, pace: "9:20/km", fuel: "Light pre-run snack", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W06-WED", week: 6, weekLabel: "W06", date: "2027-01-20", day: "Wed", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Strength", title: "Runner Strength & Glutes (35m)", targetKm: 0, pace: "—", fuel: "Recovery meal post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W06-THU", week: 6, weekLabel: "W06", date: "2027-01-21", day: "Thu", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 6 km", targetKm: 6.0, pace: "9:20/km", fuel: "Hydrate well", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W06-SAT", week: 6, weekLabel: "W06", date: "2027-01-23", day: "Sat", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 9 km", targetKm: 9.0, pace: "9:20–9:30/km", fuel: "Pre-run carbs · electrolytes", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 07 (Jan 25 - Jan 30, 2027) - Phase 1: Base Rebuild (22.0 km)
+      { id: "W07-MON", week: 7, weekLabel: "W07", date: "2027-01-25", day: "Mon", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Rest", title: "Rest & Recovery", targetKm: 0, pace: "—", fuel: "Hydrate + rest", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W07-TUE", week: 7, weekLabel: "W07", date: "2027-01-26", day: "Tue", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 5 km", targetKm: 5.0, pace: "9:15/km", fuel: "Light carbs 60m prior", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W07-WED", week: 7, weekLabel: "W07", date: "2027-01-27", day: "Wed", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Strength", title: "Runner Strength & Core (40m)", targetKm: 0, pace: "—", fuel: "Protein + complex carbs", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W07-THU", week: 7, weekLabel: "W07", date: "2027-01-28", day: "Thu", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 6 km", targetKm: 6.0, pace: "9:15/km", fuel: "Hydrate + snack post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W07-SAT", week: 7, weekLabel: "W07", date: "2027-01-30", day: "Sat", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 11 km", targetKm: 11.0, pace: "9:15–9:25/km", fuel: "Carb breakfast · mid-run sip", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 08 (Feb 1 - Feb 6, 2027) - Phase 1: Base Rebuild (18.0 km Deload)
+      { id: "W08-MON", week: 8, weekLabel: "W08", date: "2027-02-01", day: "Mon", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Rest", title: "Rest & Mobility", targetKm: 0, pace: "—", fuel: "Hydrate + balanced meals", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W08-TUE", week: 8, weekLabel: "W08", date: "2027-02-02", day: "Tue", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 4.5 km", targetKm: 4.5, pace: "9:10/km", fuel: "Light pre-run snack", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W08-WED", week: 8, weekLabel: "W08", date: "2027-02-03", day: "Wed", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Strength", title: "Runner Strength & Mobility (30m)", targetKm: 0, pace: "—", fuel: "Recovery meal post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W08-THU", week: 8, weekLabel: "W08", date: "2027-02-04", day: "Thu", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 5 km", targetKm: 5.0, pace: "9:10/km", fuel: "Steady fluids", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W08-SAT", week: 8, weekLabel: "W08", date: "2027-02-06", day: "Sat", phase: "Phase 1", phaseName: "Base Rebuild", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 8.5 km", targetKm: 8.5, pace: "9:10–9:20/km", fuel: "Carb breakfast + post fuel", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 09 (Feb 8 - Feb 13, 2027) - Phase 2: Aerobic Strength (24.0 km)
+      { id: "W09-MON", week: 9, weekLabel: "W09", date: "2027-02-08", day: "Mon", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Rest", title: "Rest & Recovery", targetKm: 0, pace: "—", fuel: "Hydrate + rest", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W09-TUE", week: 9, weekLabel: "W09", date: "2027-02-09", day: "Tue", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Tempo / Steady", title: "Steady Aerobic + 4x30s Strides · 6 km", targetKm: 6.0, pace: "8:30–8:45/km", fuel: "Carbs 60–90m prior · water", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W09-WED", week: 9, weekLabel: "W09", date: "2027-02-10", day: "Wed", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Strength", title: "Runner Strength & Power (40m)", targetKm: 0, pace: "—", fuel: "Protein + carbs post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W09-THU", week: 9, weekLabel: "W09", date: "2027-02-11", day: "Thu", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 6 km", targetKm: 6.0, pace: "9:00/km", fuel: "Hydrate + easy fuel", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W09-SAT", week: 9, weekLabel: "W09", date: "2027-02-13", day: "Sat", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 12 km", targetKm: 12.0, pace: "9:00–9:10/km", fuel: "Carb breakfast · sip fluids/gel", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 10 (Feb 15 - Feb 20, 2027) - Phase 2: Aerobic Strength (26.0 km)
+      { id: "W10-MON", week: 10, weekLabel: "W10", date: "2027-02-15", day: "Mon", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Rest", title: "Rest & Mobility", targetKm: 0, pace: "—", fuel: "Hydrate + whole foods", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W10-TUE", week: 10, weekLabel: "W10", date: "2027-02-16", day: "Tue", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Tempo / Steady", title: "Progressive Aerobic · 6.5 km", targetKm: 6.5, pace: "8:20–8:40/km", fuel: "Pre-run carbs · hydrate", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W10-WED", week: 10, weekLabel: "W10", date: "2027-02-17", day: "Wed", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Strength", title: "Runner Strength & Core (40m)", targetKm: 0, pace: "—", fuel: "Post recovery meal", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W10-THU", week: 10, weekLabel: "W10", date: "2027-02-18", day: "Thu", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 6.5 km", targetKm: 6.5, pace: "8:55/km", fuel: "Steady fluids", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W10-SAT", week: 10, weekLabel: "W10", date: "2027-02-20", day: "Sat", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 13 km", targetKm: 13.0, pace: "8:55–9:05/km", fuel: "Carb breakfast · mid-run fuel", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 11 (Feb 22 - Feb 27, 2027) - Phase 2: Aerobic Strength (28.0 km)
+      { id: "W11-MON", week: 11, weekLabel: "W11", date: "2027-02-22", day: "Mon", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Rest", title: "Rest & Recovery", targetKm: 0, pace: "—", fuel: "Hydrate + rest", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W11-TUE", week: 11, weekLabel: "W11", date: "2027-02-23", day: "Tue", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Tempo / Steady", title: "Aerobic Threshold Intervals · 7 km", targetKm: 7.0, pace: "8:10–8:30/km", fuel: "Carbs 60m prior · water", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W11-WED", week: 11, weekLabel: "W11", date: "2027-02-24", day: "Wed", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Strength", title: "Runner Strength & Stability (40m)", targetKm: 0, pace: "—", fuel: "Protein + carbs post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W11-THU", week: 11, weekLabel: "W11", date: "2027-02-25", day: "Thu", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 6 km", targetKm: 6.0, pace: "8:50/km", fuel: "Hydrate + snack post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W11-SAT", week: 11, weekLabel: "W11", date: "2027-02-27", day: "Sat", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 15 km", targetKm: 15.0, pace: "8:50–9:00/km", fuel: "Carb breakfast · gel at 45m & 90m", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 12 (Mar 1 - Mar 6, 2027) - Phase 2: Aerobic Strength (22.0 km Deload)
+      { id: "W12-MON", week: 12, weekLabel: "W12", date: "2027-03-01", day: "Mon", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Rest", title: "Rest & Mobility", targetKm: 0, pace: "—", fuel: "Hydrate + balanced meals", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W12-TUE", week: 12, weekLabel: "W12", date: "2027-03-02", day: "Tue", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Tempo / Steady", title: "Light Aerobic Tempo · 5 km", targetKm: 5.0, pace: "8:15–8:30/km", fuel: "Light pre-run carbs", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W12-WED", week: 12, weekLabel: "W12", date: "2027-03-03", day: "Wed", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Strength", title: "Runner Strength & Mobility (30m)", targetKm: 0, pace: "—", fuel: "Recovery meal post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W12-THU", week: 12, weekLabel: "W12", date: "2027-03-04", day: "Thu", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 5.5 km", targetKm: 5.5, pace: "8:45/km", fuel: "Steady fluids", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W12-SAT", week: 12, weekLabel: "W12", date: "2027-03-06", day: "Sat", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 11.5 km", targetKm: 11.5, pace: "8:45–8:55/km", fuel: "Carb breakfast + post fuel", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 13 (Mar 8 - Mar 13, 2027) - Phase 2: Aerobic Strength (30.0 km)
+      { id: "W13-MON", week: 13, weekLabel: "W13", date: "2027-03-08", day: "Mon", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Rest", title: "Rest & Recovery", targetKm: 0, pace: "—", fuel: "Hydrate + rest", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W13-TUE", week: 13, weekLabel: "W13", date: "2027-03-09", day: "Tue", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Tempo / Steady", title: "Steady Tempo Blocks · 7.5 km", targetKm: 7.5, pace: "8:00–8:20/km", fuel: "Carbs 60m prior · water", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W13-WED", week: 13, weekLabel: "W13", date: "2027-03-10", day: "Wed", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Strength", title: "Runner Strength & Core (40m)", targetKm: 0, pace: "—", fuel: "Protein + carbs post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W13-THU", week: 13, weekLabel: "W13", date: "2027-03-11", day: "Thu", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 6.5 km", targetKm: 6.5, pace: "8:40/km", fuel: "Hydrate + easy fuel", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W13-SAT", week: 13, weekLabel: "W13", date: "2027-03-13", day: "Sat", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 16 km", targetKm: 16.0, pace: "8:40–8:50/km", fuel: "Carb breakfast · fuel every 45m", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 14 (Mar 15 - Mar 20, 2027) - Phase 2: Aerobic Strength (32.0 km)
+      { id: "W14-MON", week: 14, weekLabel: "W14", date: "2027-03-15", day: "Mon", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Rest", title: "Rest & Mobility", targetKm: 0, pace: "—", fuel: "Hydrate + balanced meals", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W14-TUE", week: 14, weekLabel: "W14", date: "2027-03-16", day: "Tue", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Tempo / Steady", title: "Aerobic Cruise Tempo · 8 km", targetKm: 8.0, pace: "7:50–8:10/km", fuel: "Pre-run carbs · electrolytes", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W14-WED", week: 14, weekLabel: "W14", date: "2027-03-17", day: "Wed", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Strength", title: "Runner Strength & Glutes (40m)", targetKm: 0, pace: "—", fuel: "Recovery meal post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W14-THU", week: 14, weekLabel: "W14", date: "2027-03-18", day: "Thu", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 7 km", targetKm: 7.0, pace: "8:35/km", fuel: "Steady fluids", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W14-SAT", week: 14, weekLabel: "W14", date: "2027-03-20", day: "Sat", phase: "Phase 2", phaseName: "Aerobic Strength", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 17 km", targetKm: 17.0, pace: "8:35–8:45/km", fuel: "Carb breakfast · practice race fuel", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 15 (Mar 22 - Mar 27, 2027) - Phase 3: Marathon Specific (35.0 km)
+      { id: "W15-MON", week: 15, weekLabel: "W15", date: "2027-03-22", day: "Mon", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Rest", title: "Rest & Recovery", targetKm: 0, pace: "—", fuel: "Hydrate + rest", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W15-TUE", week: 15, weekLabel: "W15", date: "2027-03-23", day: "Tue", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Tempo / Steady", title: "Marathon Pace Segments · 8 km", targetKm: 8.0, pace: "7:10–7:25/km", fuel: "Carbs 75m prior · water", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W15-WED", week: 15, weekLabel: "W15", date: "2027-03-24", day: "Wed", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Strength", title: "Maintenance Strength & Core (30m)", targetKm: 0, pace: "—", fuel: "Protein + carbs post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W15-THU", week: 15, weekLabel: "W15", date: "2027-03-25", day: "Thu", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 7 km", targetKm: 7.0, pace: "8:25/km", fuel: "Hydrate + easy fuel", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W15-SAT", week: 15, weekLabel: "W15", date: "2027-03-27", day: "Sat", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Long Run (Z2)", title: "Long Run w/ MP Finish · 20 km", targetKm: 20.0, pace: "8:25 Z2 / 7:15 MP", fuel: "Carb breakfast · fuel every 40m", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 16 (Mar 29 - Apr 3, 2027) - Phase 3: Marathon Specific (28.0 km Deload)
+      { id: "W16-MON", week: 16, weekLabel: "W16", date: "2027-03-29", day: "Mon", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Rest", title: "Rest & Mobility", targetKm: 0, pace: "—", fuel: "Hydrate + balanced meals", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W16-TUE", week: 16, weekLabel: "W16", date: "2027-03-30", day: "Tue", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Tempo / Steady", title: "Controlled MP Tune-up · 6.5 km", targetKm: 6.5, pace: "7:05–7:20/km", fuel: "Light carbs prior", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W16-WED", week: 16, weekLabel: "W16", date: "2027-03-31", day: "Wed", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Strength", title: "Light Strength & Mobility (30m)", targetKm: 0, pace: "—", fuel: "Recovery meal post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W16-THU", week: 16, weekLabel: "W16", date: "2027-04-01", day: "Thu", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 6.5 km", targetKm: 6.5, pace: "8:20/km", fuel: "Steady fluids", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W16-SAT", week: 16, weekLabel: "W16", date: "2027-04-03", day: "Sat", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 15 km", targetKm: 15.0, pace: "8:20–8:30/km", fuel: "Carb breakfast + post fuel", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 17 (Apr 5 - Apr 10, 2027) - Phase 3: Marathon Specific (38.0 km)
+      { id: "W17-MON", week: 17, weekLabel: "W17", date: "2027-04-05", day: "Mon", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Rest", title: "Rest & Recovery", targetKm: 0, pace: "—", fuel: "Hydrate + rest", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W17-TUE", week: 17, weekLabel: "W17", date: "2027-04-06", day: "Tue", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Tempo / Steady", title: "Goal MP Blocks · 9 km", targetKm: 9.0, pace: "7:00–7:15/km", fuel: "Carbs 75m prior · water", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W17-WED", week: 17, weekLabel: "W17", date: "2027-04-07", day: "Wed", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Strength", title: "Maintenance Strength & Core (30m)", targetKm: 0, pace: "—", fuel: "Protein + carbs post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W17-THU", week: 17, weekLabel: "W17", date: "2027-04-08", day: "Thu", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 7 km", targetKm: 7.0, pace: "8:15/km", fuel: "Hydrate + easy fuel", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W17-SAT", week: 17, weekLabel: "W17", date: "2027-04-10", day: "Sat", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 22 km", targetKm: 22.0, pace: "8:15–8:25/km", fuel: "Carb breakfast · fuel every 40m", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 18 (Apr 12 - Apr 17, 2027) - Phase 3: Marathon Specific (40.0 km)
+      { id: "W18-MON", week: 18, weekLabel: "W18", date: "2027-04-12", day: "Mon", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Rest", title: "Rest & Mobility", targetKm: 0, pace: "—", fuel: "Hydrate + balanced meals", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W18-TUE", week: 18, weekLabel: "W18", date: "2027-04-13", day: "Tue", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Tempo / Steady", title: "Marathon Rhythm Run · 9 km", targetKm: 9.0, pace: "7:00–7:10/km", fuel: "Pre-run carbs · water", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W18-WED", week: 18, weekLabel: "W18", date: "2027-04-14", day: "Wed", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Strength", title: "Maintenance Strength & Core (30m)", targetKm: 0, pace: "—", fuel: "Recovery meal post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W18-THU", week: 18, weekLabel: "W18", date: "2027-04-15", day: "Thu", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 7 km", targetKm: 7.0, pace: "8:15/km", fuel: "Steady fluids", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W18-SAT", week: 18, weekLabel: "W18", date: "2027-04-17", day: "Sat", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Long Run (Z2)", title: "Long Run w/ MP Finish · 24 km", targetKm: 24.0, pace: "8:15 Z2 / 7:05 MP", fuel: "Carb breakfast · 3–4 gels + fluids", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 19 (Apr 19 - Apr 24, 2027) - Phase 3: Marathon Specific (32.0 km Deload)
+      { id: "W19-MON", week: 19, weekLabel: "W19", date: "2027-04-19", day: "Mon", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Rest", title: "Rest & Recovery", targetKm: 0, pace: "—", fuel: "Hydrate + rest", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W19-TUE", week: 19, weekLabel: "W19", date: "2027-04-20", day: "Tue", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Tempo / Steady", title: "Short MP Crispness · 7 km", targetKm: 7.0, pace: "7:00–7:10/km", fuel: "Carbs 60m prior · water", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W19-WED", week: 19, weekLabel: "W19", date: "2027-04-21", day: "Wed", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Strength", title: "Light Strength & Mobility (25m)", targetKm: 0, pace: "—", fuel: "Protein + carbs post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W19-THU", week: 19, weekLabel: "W19", date: "2027-04-22", day: "Thu", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 7 km", targetKm: 7.0, pace: "8:10/km", fuel: "Hydrate + easy fuel", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W19-SAT", week: 19, weekLabel: "W19", date: "2027-04-24", day: "Sat", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 18 km", targetKm: 18.0, pace: "8:10–8:20/km", fuel: "Carb breakfast · fuel every 40m", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 20 (Apr 26 - May 1, 2027) - Phase 3: Marathon Specific (43.0 km Peak)
+      { id: "W20-MON", week: 20, weekLabel: "W20", date: "2027-04-26", day: "Mon", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Rest", title: "Rest & Mobility", targetKm: 0, pace: "—", fuel: "Hydrate + balanced meals", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W20-TUE", week: 20, weekLabel: "W20", date: "2027-04-27", day: "Tue", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Tempo / Steady", title: "Marathon Pace Cruise · 10 km", targetKm: 10.0, pace: "7:00–7:08/km", fuel: "Pre-run carbs · water", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W20-WED", week: 20, weekLabel: "W20", date: "2027-04-28", day: "Wed", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Strength", title: "Maintenance Strength & Core (30m)", targetKm: 0, pace: "—", fuel: "Recovery meal post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W20-THU", week: 20, weekLabel: "W20", date: "2027-04-29", day: "Thu", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 7 km", targetKm: 7.0, pace: "8:10/km", fuel: "Steady fluids", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W20-SAT", week: 20, weekLabel: "W20", date: "2027-05-01", day: "Sat", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Long Run (Z2)", title: "Peak Long Run · 26 km", targetKm: 26.0, pace: "8:10 Z2 / 7:05 MP", fuel: "Carb breakfast · 4 gels + electrolytes", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 21 (May 3 - May 8, 2027) - Phase 3: Marathon Specific (36.0 km)
+      { id: "W21-MON", week: 21, weekLabel: "W21", date: "2027-05-03", day: "Mon", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Rest", title: "Rest & Recovery", targetKm: 0, pace: "—", fuel: "Hydrate + rest", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W21-TUE", week: 21, weekLabel: "W21", date: "2027-05-04", day: "Tue", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Tempo / Steady", title: "Steady MP Repeats · 8 km", targetKm: 8.0, pace: "7:00–7:05/km", fuel: "Carbs 75m prior · water", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W21-WED", week: 21, weekLabel: "W21", date: "2027-05-05", day: "Wed", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Strength", title: "Light Core & Mobility (25m)", targetKm: 0, pace: "—", fuel: "Protein + carbs post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W21-THU", week: 21, weekLabel: "W21", date: "2027-05-06", day: "Thu", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 8 km", targetKm: 8.0, pace: "8:05/km", fuel: "Hydrate + easy fuel", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W21-SAT", week: 21, weekLabel: "W21", date: "2027-05-08", day: "Sat", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Long Run (Z2)", title: "Long Run (Z2) · 20 km", targetKm: 20.0, pace: "8:05–8:15/km", fuel: "Carb breakfast · fuel every 40m", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 22 (May 10 - May 15, 2027) - Phase 3: Marathon Specific (30.0 km)
+      { id: "W22-MON", week: 22, weekLabel: "W22", date: "2027-05-10", day: "Mon", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Rest", title: "Rest & Mobility", targetKm: 0, pace: "—", fuel: "Hydrate + balanced meals", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W22-TUE", week: 22, weekLabel: "W22", date: "2027-05-11", day: "Tue", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Tempo / Steady", title: "Controlled MP Run · 7 km", targetKm: 7.0, pace: "7:00–7:05/km", fuel: "Pre-run carbs · water", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W22-WED", week: 22, weekLabel: "W22", date: "2027-05-12", day: "Wed", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Strength", title: "Light Mobility & Core (20m)", targetKm: 0, pace: "—", fuel: "Recovery meal post", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W22-THU", week: 22, weekLabel: "W22", date: "2027-05-13", day: "Thu", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 7 km", targetKm: 7.0, pace: "8:05/km", fuel: "Steady fluids", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W22-SAT", week: 22, weekLabel: "W22", date: "2027-05-15", day: "Sat", phase: "Phase 3", phaseName: "Marathon Specific", sessionType: "Long Run (Z2)", title: "Final Long Run · 16 km", targetKm: 16.0, pace: "8:05–8:15/km", fuel: "Carb breakfast · gel at 45m & 90m", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 23 (May 17 - May 22, 2027) - Phase 4: Taper & Race (22.0 km)
+      { id: "W23-MON", week: 23, weekLabel: "W23", date: "2027-05-17", day: "Mon", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Rest", title: "Rest & Recovery", targetKm: 0, pace: "—", fuel: "Hydrate + rest", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W23-TUE", week: 23, weekLabel: "W23", date: "2027-05-18", day: "Tue", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Tempo / Steady", title: "Taper MP Touches · 5 km", targetKm: 5.0, pace: "7:00–7:05/km", fuel: "Light carbs prior", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W23-WED", week: 23, weekLabel: "W23", date: "2027-05-19", day: "Wed", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Strength", title: "Light Stretch & Core (20m)", targetKm: 0, pace: "—", fuel: "Balanced meals", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W23-THU", week: 23, weekLabel: "W23", date: "2027-05-20", day: "Thu", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 5 km", targetKm: 5.0, pace: "8:05/km", fuel: "Steady fluids", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W23-SAT", week: 23, weekLabel: "W23", date: "2027-05-22", day: "Sat", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Long Run (Z2)", title: "Taper Long Run · 12 km", targetKm: 12.0, pace: "8:05–8:15/km", fuel: "Carb breakfast + post fuel", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 24 (May 24 - May 29, 2027) - Phase 4: Taper & Race (16.0 km)
+      { id: "W24-MON", week: 24, weekLabel: "W24", date: "2027-05-24", day: "Mon", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Rest", title: "Rest & Mobility", targetKm: 0, pace: "—", fuel: "Hydrate + balanced meals", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W24-TUE", week: 24, weekLabel: "W24", date: "2027-05-25", day: "Tue", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Tempo / Steady", title: "Short MP Rhythm · 4 km", targetKm: 4.0, pace: "7:00–7:05/km", fuel: "Light carbs prior", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W24-WED", week: 24, weekLabel: "W24", date: "2027-05-26", day: "Wed", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Strength", title: "Gentle Mobility (15m)", targetKm: 0, pace: "—", fuel: "Protein + carbs", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W24-THU", week: 24, weekLabel: "W24", date: "2027-05-27", day: "Thu", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Easy Run (Z2)", title: "Easy Run (Z2) · 4 km", targetKm: 4.0, pace: "8:05/km", fuel: "Steady fluids", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W24-SAT", week: 24, weekLabel: "W24", date: "2027-05-29", day: "Sat", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Long Run (Z2)", title: "Taper Easy Run · 8 km", targetKm: 8.0, pace: "8:05–8:15/km", fuel: "Carb breakfast + post fuel", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 25 (May 31 - Jun 5, 2027) - Phase 4: Taper & Race (10.0 km)
+      { id: "W25-MON", week: 25, weekLabel: "W25", date: "2027-05-31", day: "Mon", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Rest", title: "Rest & Recovery", targetKm: 0, pace: "—", fuel: "Hydrate + rest", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W25-TUE", week: 25, weekLabel: "W25", date: "2027-06-01", day: "Tue", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Tempo / Steady", title: "Light MP Strides · 3 km", targetKm: 3.0, pace: "7:00–7:05/km", fuel: "Light carbs prior", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W25-WED", week: 25, weekLabel: "W25", date: "2027-06-02", day: "Wed", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Strength", title: "Rest / Light Stretch", targetKm: 0, pace: "—", fuel: "Steady hydration", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W25-THU", week: 25, weekLabel: "W25", date: "2027-06-03", day: "Thu", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Easy Run (Z2)", title: "Easy Shakeout · 3 km", targetKm: 3.0, pace: "8:10/km", fuel: "Hydrate + carbs", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W25-SAT", week: 25, weekLabel: "W25", date: "2027-06-05", day: "Sat", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Long Run (Z2)", title: "Pre-Race Easy Run · 4 km", targetKm: 4.0, pace: "8:10/km", fuel: "Carb focus + electrolytes", status: "Pending", actualKm: 0, rpe: null, note: "" },
+
+      // WEEK 26 (Jun 7 - Jun 13, 2027) - Phase 4: Taper & Race (46.2 km incl. 42.2 km Marathon)
+      { id: "W26-MON", week: 26, weekLabel: "W26", date: "2027-06-07", day: "Mon", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Rest", title: "Rest & Carb Load Start", targetKm: 0, pace: "—", fuel: "Increase complex carbs + hydrate", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W26-TUE", week: 26, weekLabel: "W26", date: "2027-06-08", day: "Tue", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Easy Run (Z2)", title: "Easy Shakeout · 2 km", targetKm: 2.0, pace: "8:15/km", fuel: "Carb load + electrolytes", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W26-WED", week: 26, weekLabel: "W26", date: "2027-06-09", day: "Wed", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Rest", title: "Rest & Gear Check", targetKm: 0, pace: "—", fuel: "Steady carbs + water", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W26-THU", week: 26, weekLabel: "W26", date: "2027-06-10", day: "Thu", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Easy Run (Z2)", title: "Mini Shakeout · 2 km", targetKm: 2.0, pace: "8:15/km", fuel: "Carb load + sleep early", status: "Pending", actualKm: 0, rpe: null, note: "" },
+      { id: "W26-SAT", week: 26, weekLabel: "W26", date: "2027-06-12", day: "Sat/Sun", phase: "Phase 4", phaseName: "Taper & Race", sessionType: "Marathon Race", title: "SUB-5 MARATHON RACE DAY · 42.2 km", targetKm: 42.2, pace: "~7:00–7:05/km (<5:00)", fuel: "Race breakfast 2–3h prior · gel every 35–40m", status: "Pending", actualKm: 0, rpe: null, note: "" }
+    ];
+
+    const STORAGE_KEY = "zone2_sub5_marathon_v1";
+
+    /**
+     * -------------------------------------------------------------------------
+     * 2. APPLICATION STATE & SAFE PERSISTENCE HELPERS
+     * -------------------------------------------------------------------------
+     */
+    const state = {
+      unlocked: false,
+      activeTab: "plan", // "plan" | "chart"
+      selectedWeek: 1,
+      selectedPhase: "ALL", // "ALL" | "Phase 1" | "Phase 2" | "Phase 3" | "Phase 4"
+      selectedDate: null, // null means show all sessions in selectedWeek
+      statusFilter: "ALL", // "ALL" | "Pending" | "Done"
+      chartZoom: "W01-W08", // "W01-W08" | "W09-W16" | "W17-W26" | "ALL"
+      sessions: []
+    };
+
+    let weeklyChartInstance = null;
+    let phaseChartInstance = null;
+
+    /**
+     * Sanitizes numeric inputs so blank, NaN, or negative values never break calculations.
+     */
+    function sanitizeNonNegativeNumber(val, fallback = 0) {
+      if (val === "" || val === null || val === undefined) return fallback;
+      const num = Number(val);
+      if (!Number.isFinite(num) || num < 0) return fallback;
+      return Math.round(num * 10) / 10;
+    }
+
+    function sanitizeRpe(val) {
+      if (val === "" || val === null || val === undefined) return null;
+      const num = Number(val);
+      if (!Number.isFinite(num)) return null;
+      const clamped = Math.min(10, Math.max(1, Math.round(num)));
+      return clamped;
+    }
+
+    function cloneDefaultSessions() {
+      return JSON.parse(JSON.stringify(BASE_PLAN_SESSIONS));
+    }
+
+    function loadSessionsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          state.sessions = cloneDefaultSessions();
+          saveSessionsToStorage();
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          throw new Error("Invalid session array structure");
+        }
+        // Merge with base plan to guarantee every session has valid fields
+        const baseMap = new Map(cloneDefaultSessions().map(item => [item.id, item]));
+        state.sessions = Array.from(baseMap.values()).map(baseItem => {
+          const savedItem = parsed.find(p => p && p.id === baseItem.id);
+          if (!savedItem) return baseItem;
+          const validStatus = ["Pending", "Done", "Skipped"].includes(savedItem.status)
+            ? savedItem.status
+            : "Pending";
+          const actualKm = validStatus === "Done"
+            ? sanitizeNonNegativeNumber(savedItem.actualKm, baseItem.targetKm)
+            : sanitizeNonNegativeNumber(savedItem.actualKm, 0);
+          return {
+            ...baseItem,
+            status: validStatus,
+            actualKm,
+            rpe: sanitizeRpe(savedItem.rpe),
+            note: typeof savedItem.note === "string" ? savedItem.note.slice(0, 140) : ""
+          };
+        });
+      } catch (err) {
+        console.warn("Zone 2 storage recovery triggered:", err);
+        state.sessions = cloneDefaultSessions();
+        saveSessionsToStorage();
+        showBanner("Recovered from storage issue and restored clean 26-week plan data.");
+      }
+    }
+
+    function saveSessionsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.sessions));
+      } catch (err) {
+        console.warn("Could not persist to localStorage:", err);
+      }
+    }
+
+    function showBanner(msg) {
+      const banner = document.getElementById("statusBanner");
+      const text = document.getElementById("statusBannerText");
+      text.textContent = msg;
+      banner.classList.remove("hidden");
+    }
+
+    function hideBanner() {
+      document.getElementById("statusBanner").classList.add("hidden");
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * 3. UNLOCK & NAVIGATION CONTROLS
+     * -------------------------------------------------------------------------
+     */
+    function setUnlocked(isUnlocked) {
+      state.unlocked = isUnlocked;
+      const unlockScreen = document.getElementById("unlockScreen");
+      const mainApp = document.getElementById("mainApp");
+
+      if (isUnlocked) {
+        unlockScreen.classList.add("opacity-0", "pointer-events-none");
+        mainApp.classList.remove("opacity-0", "pointer-events-none");
+        mainApp.classList.add("opacity-100");
+        renderAll();
+      } else {
+        mainApp.classList.remove("opacity-100");
+        mainApp.classList.add("opacity-0", "pointer-events-none");
+        unlockScreen.classList.remove("opacity-0", "pointer-events-none");
+      }
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      const viewPlan = document.getElementById("viewPlanCalendar");
+      const viewChart = document.getElementById("viewLiveChart");
+      const tabPlanBtn = document.getElementById("tabPlanBtn");
+      const tabChartBtn = document.getElementById("tabChartBtn");
+
+      if (tabName === "plan") {
+        viewPlan.classList.remove("hidden");
+        viewChart.classList.add("hidden");
+        tabPlanBtn.className = "min-h-[46px] rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer bg-lime-400 text-slate-950";
+        tabChartBtn.className = "min-h-[46px] rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer bg-slate-900 text-slate-300 hover:text-white border border-slate-800";
+        renderPlanTab();
+      } else {
+        viewPlan.classList.add("hidden");
+        viewChart.classList.remove("hidden");
+        tabChartBtn.className = "min-h-[46px] rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer bg-lime-400 text-slate-950";
+        tabPlanBtn.className = "min-h-[46px] rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer bg-slate-900 text-slate-300 hover:text-white border border-slate-800";
+        renderChartTab();
+      }
+      document.getElementById("scrollContainer").scrollTop = 0;
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * 4. PLAN & CALENDAR RENDERING + SESSION COMPLETION REPORTING
+     * -------------------------------------------------------------------------
+     */
+    function getWeeksMetadata() {
+      const map = new Map();
+      for (const s of state.sessions) {
+        if (!map.has(s.week)) {
+          map.set(s.week, {
+            week: s.week,
+            label: s.weekLabel,
+            phase: s.phase,
+            phaseName: s.phaseName,
+            startDate: s.date,
+            endDate: s.date,
+            sessions: []
+          });
+        }
+        const entry = map.get(s.week);
+        entry.endDate = s.date;
+        entry.sessions.push(s);
+      }
+      return Array.from(map.values());
+    }
+
+    function formatShortDate(isoStr) {
+      const dt = new Date(isoStr + "T00:00:00");
+      return dt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    }
+
+    function populateWeekDropdown() {
+      const select = document.getElementById("weekSelect");
+      const weeks = getWeeksMetadata().filter(w =>
+        state.selectedPhase === "ALL" ? true : w.phase === state.selectedPhase
+      );
+
+      const availableWeeks = weeks.length > 0 ? weeks : getWeeksMetadata();
+      if (!availableWeeks.some(w => w.week === state.selectedWeek)) {
+        state.selectedWeek = availableWeeks[0].week;
+        state.selectedDate = null;
+      }
+
+      select.innerHTML = availableWeeks.map(w => {
+        const plannedKm = w.sessions.reduce((acc, item) => acc + sanitizeNonNegativeNumber(item.targetKm, 0), 0);
+        return `<option value="${w.week}" ${w.week === state.selectedWeek ? "selected" : ""}>
+          ${w.label} (${formatShortDate(w.startDate)}–${formatShortDate(w.endDate)}) · ${w.phase} · ${plannedKm.toFixed(1)}km
+        </option>`;
+      }).join("");
+    }
+
+    function renderPhasePills() {
+      document.querySelectorAll(".phase-pill").forEach(btn => {
+        const p = btn.getAttribute("data-phase");
+        const active = p === state.selectedPhase;
+        btn.className = active
+          ? "phase-pill shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border bg-lime-400 text-slate-950 border-lime-400 transition cursor-pointer"
+          : "phase-pill shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700 transition cursor-pointer";
+      });
+    }
+
+    function renderCalendarStrip() {
+      const weekSessions = state.sessions.filter(s => s.week === state.selectedWeek);
+      const grid = document.getElementById("calendarDaysGrid");
+
+      const first = weekSessions[0];
+      const last = weekSessions[weekSessions.length - 1];
+      const plannedKm = weekSessions.reduce((sum, s) => sum + sanitizeNonNegativeNumber(s.targetKm, 0), 0);
+      const completedKm = weekSessions
+        .filter(s => s.status === "Done")
+        .reduce((sum, s) => sum + sanitizeNonNegativeNumber(s.actualKm, s.targetKm), 0);
+
+      if (first) {
+        document.getElementById("activePhaseBadge").textContent = `${first.phase} · ${first.phaseName}`;
+        document.getElementById("activeWeekRangeLabel").textContent =
+          `${first.weekLabel} · ${formatShortDate(first.startDate)} – ${formatShortDate(last.endDate)}, 2027`.replace(", 2026 –", " –");
+        if (first.week <= 3) {
+          document.getElementById("activeWeekRangeLabel").textContent =
+            `${first.weekLabel} · ${formatShortDate(first.startDate)} – ${formatShortDate(last.endDate)}`;
+        }
+      }
+      document.getElementById("activeWeekVolLabel").textContent =
+        `${completedKm.toFixed(1)} / ${plannedKm.toFixed(1)} km`;
+
+      grid.innerHTML = weekSessions.map(s => {
+        const isSelected = state.selectedDate === s.date;
+        const dt = new Date(s.date + "T00:00:00");
+        const dayNum = dt.getDate();
+
+        let dotColor = "bg-slate-600";
+        if (s.status === "Done") dotColor = "bg-lime-400";
+        else if (s.status === "Skipped") dotColor = "bg-amber-400";
+        else if (s.targetKm > 0) dotColor = "bg-sky-400";
+
+        return `
+          <button
+            type="button"
+            data-date="${s.date}"
+            class="cal-day-btn min-h-[64px] p-1.5 rounded-xl border flex flex-col items-center justify-between transition cursor-pointer ${
+              isSelected
+                ? "bg-lime-400/15 border-lime-400 text-white"
+                : "bg-slate-950/80 border-slate-800 hover:border-slate-700 text-slate-200"
+            }"
+          >
+            <span class="text-[10px] font-semibold text-slate-400">${s.day}</span>
+            <span class="text-xs font-bold tabular-nums-mono">${dayNum}</span>
+            <span class="w-2 h-2 rounded-full ${dotColor}"></span>
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".cal-day-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const clickedDate = btn.getAttribute("data-date");
+          state.selectedDate = state.selectedDate === clickedDate ? null : clickedDate;
+          renderCalendarStrip();
+          renderTaskCards();
+        });
+      });
+    }
+
+    function renderStatusFilterButtons() {
+      document.querySelectorAll(".status-filter-btn").forEach(btn => {
+        const f = btn.getAttribute("data-status-filter");
+        const active = f === state.statusFilter;
+        btn.className = active
+          ? "status-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-lime-400 text-slate-950 border-lime-400 transition cursor-pointer"
+          : "status-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700 transition cursor-pointer";
+      });
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === "Done") return "bg-lime-400/15 text-lime-300 border-lime-400/30";
+      if (status === "Skipped") return "bg-amber-400/15 text-amber-300 border-amber-400/30";
+      return "bg-slate-800 text-slate-300 border-slate-700";
+    }
+
+    function updateSessionStatus(sessionId, newStatus) {
+      const target = state.sessions.find(s => s.id === sessionId);
+      if (!target) return;
+
+      target.status = newStatus;
+      if (newStatus === "Done") {
+        // If actualKm was 0 or blank and targetKm > 0, default cleanly to targetKm
+        const currentActual = sanitizeNonNegativeNumber(target.actualKm, 0);
+        target.actualKm = currentActual > 0 ? currentActual : sanitizeNonNegativeNumber(target.targetKm, 0);
+      } else if (newStatus === "Pending" || newStatus === "Skipped") {
+        target.actualKm = 0;
+      }
+
+      saveSessionsToStorage();
+      renderHeaderStats();
+      renderCalendarStrip();
+      renderTaskCards();
+      if (state.activeTab === "chart") {
+        renderChartTab();
+      }
+    }
+
+    function updateSessionDetails(sessionId, rawActualKm, rawRpe, rawNote) {
+      const target = state.sessions.find(s => s.id === sessionId);
+      if (!target) return;
+
+      const cleanKm = sanitizeNonNegativeNumber(rawActualKm, 0);
+      const cleanRpe = sanitizeRpe(rawRpe);
+      const cleanNote = typeof rawNote === "string" ? rawNote.trim().slice(0, 140) : "";
+
+      target.actualKm = cleanKm;
+      target.rpe = cleanRpe;
+      target.note = cleanNote;
+
+      // If user logs distance > 0 while Pending, automatically mark Done
+      if (cleanKm > 0 && target.status === "Pending") {
+        target.status = "Done";
+      }
+
+      saveSessionsToStorage();
+      renderHeaderStats();
+      renderCalendarStrip();
+      renderTaskCards();
+      if (state.activeTab === "chart") {
+        renderChartTab();
+      }
+      showBanner(`Saved ${target.weekLabel} ${target.day} report (${cleanKm.toFixed(1)} km).`);
+    }
+
+    function renderTaskCards() {
+      const container = document.getElementById("taskCardsList");
+      const heading = document.getElementById("taskListHeading");
+
+      let filtered = state.sessions.filter(s => s.week === state.selectedWeek);
+      if (state.selectedDate) {
+        filtered = filtered.filter(s => s.date === state.selectedDate);
+        heading.textContent = `Sessions on ${formatShortDate(state.selectedDate)}`;
+      } else {
+        heading.textContent = `W${String(state.selectedWeek).padStart(2, "0")} Sessions`;
+      }
+
+      if (state.statusFilter !== "ALL") {
+        filtered = filtered.filter(s => s.status === state.statusFilter);
+      }
+
+      // Edge Case: Empty list handling
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-3">
+            <div class="text-sm font-bold text-white">No sessions match this filter</div>
+            <p class="text-xs text-slate-400">
+              Try clearing the status or date filter, or jump back to Week 01 to inspect pre-loaded sample progress.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <button id="emptyResetFilterBtn" type="button" class="px-3.5 py-2 rounded-xl bg-lime-400 text-slate-950 font-bold text-xs cursor-pointer">
+                Reset Filter
+              </button>
+              <button id="emptyJumpW01Btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold text-xs border border-slate-700 cursor-pointer">
+                Jump to W01
+              </button>
+            </div>
+          </div>
+        `;
+        const resetBtn = document.getElementById("emptyResetFilterBtn");
+        const w01Btn = document.getElementById("emptyJumpW01Btn");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            state.selectedDate = null;
+            state.statusFilter = "ALL";
+            renderPlanTab();
+          });
+        }
+        if (w01Btn) {
+          w01Btn.addEventListener("click", () => {
+            state.selectedPhase = "ALL";
+            state.selectedWeek = 1;
+            state.selectedDate = null;
+            state.statusFilter = "ALL";
+            renderPlanTab();
+          });
+        }
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => {
+        const displayKm = s.status === "Done"
+          ? sanitizeNonNegativeNumber(s.actualKm, s.targetKm).toFixed(1)
+          : sanitizeNonNegativeNumber(s.actualKm, 0).toFixed(1);
+
+        return `
+          <article class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+            <!-- Top Row: Day, Date, Type & Status Badge -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs font-bold text-lime-300 tabular-nums-mono">${s.weekLabel} · ${s.day}</span>
+                  <span class="text-[11px] text-slate-400 tabular-nums-mono">${formatShortDate(s.date)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-300">${s.sessionType}</span>
+                </div>
+                <h4 class="text-sm font-bold text-white mt-1 leading-snug">${s.title}</h4>
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border ${getStatusBadgeClass(s.status)}">
+                ${s.status}
+              </span>
+            </div>
+
+            <!-- Target Distance & Pace Strip -->
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <div class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800/90 tabular-nums-mono">
+                <span class="text-slate-400">Plan:</span>
+                <span class="font-bold text-white">${Number(s.targetKm).toFixed(1)} km</span>
+              </div>
+              <div class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800/90 tabular-nums-mono">
+                <span class="text-slate-400">Pace:</span>
+                <span class="font-semibold text-lime-300">${s.pace}</span>
+              </div>
+              <div class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800/90 tabular-nums-mono">
+                <span class="text-slate-400">Actual:</span>
+                <span class="font-bold text-emerald-300">${displayKm} km</span>
+              </div>
+            </div>
+
+            <!-- Fueling Cue -->
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              <span class="font-semibold text-slate-300">Fueling:</span> ${s.fuel}
+            </p>
+
+            <!-- Quick Completion Toggle Buttons (>=44px touch friendly) -->
+            <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+              <button
+                type="button"
+                data-action="status"
+                data-id="${s.id}"
+                data-status="Done"
+                class="min-h-[42px] rounded-xl text-xs font-bold border transition cursor-pointer ${
+                  s.status === "Done"
+                    ? "bg-lime-400 text-slate-950 border-lime-400"
+                    : "bg-slate-950 text-slate-200 border-slate-800 hover:border-lime-400/50"
+                }"
+              >
+                ✓ Done
+              </button>
+              <button
+                type="button"
+                data-action="status"
+                data-id="${s.id}"
+                data-status="Pending"
+                class="min-h-[42px] rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                  s.status === "Pending"
+                    ? "bg-slate-700 text-white border-slate-600"
+                    : "bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700"
+                }"
+              >
+                Pending
+              </button>
+              <button
+                type="button"
+                data-action="status"
+                data-id="${s.id}"
+                data-status="Skipped"
+                class="min-h-[42px] rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                  s.status === "Skipped"
+                    ? "bg-amber-400/20 text-amber-300 border-amber-400/40"
+                    : "bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700"
+                }"
+              >
+                Skip
+              </button>
+            </div>
+
+            <!-- Actual KM, RPE & Note Editor (Handles blank/invalid numbers safely) -->
+            <div class="pt-2 border-t border-slate-800/80 grid grid-cols-12 gap-2 items-end">
+              <div class="col-span-5">
+                <label class="block text-[10px] font-semibold text-slate-400 mb-1">Actual km</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  max="100"
+                  id="km-${s.id}"
+                  value="${s.status === "Done" ? sanitizeNonNegativeNumber(s.actualKm, s.targetKm) : sanitizeNonNegativeNumber(s.actualKm, 0)}"
+                  placeholder="${s.targetKm}"
+                  class="w-full min-h-[38px] px-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-lime-400"
+                />
+              </div>
+              <div class="col-span-3">
+                <label class="block text-[10px] font-semibold text-slate-400 mb-1">RPE (1-10)</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="10"
+                  id="rpe-${s.id}"
+                  value="${s.rpe ?? ""}"
+                  placeholder="—"
+                  class="w-full min-h-[38px] px-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-lime-400"
+                />
+              </div>
+              <div class="col-span-4">
+                <button
+                  type="button"
+                  data-action="save-log"
+                  data-id="${s.id}"
+                  class="w-full min-h-[38px] rounded-xl bg-slate-800 hover:bg-slate-700 text-lime-300 font-bold text-xs border border-slate-700 transition cursor-pointer"
+                >
+                  Save Log
+                </button>
+              </div>
+              <div class="col-span-12">
+                <input
+                  type="text"
+                  maxlength="140"
+                  id="note-${s.id}"
+                  value="${s.note.replace(/"/g, "&quot;")}"
+                  placeholder="Optional session note (e.g., felt strong on hills)"
+                  class="w-full min-h-[36px] px-2.5 rounded-xl bg-slate-950/70 border border-slate-800/80 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-lime-400"
+                />
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // Attach event listeners for status buttons and save log buttons
+      container.querySelectorAll('button[data-action="status"]').forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          const newStatus = btn.getAttribute("data-status");
+          updateSessionStatus(id, newStatus);
+        });
+      });
+
+      container.querySelectorAll('button[data-action="save-log"]').forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          const kmVal = document.getElementById(`km-${id}`)?.value;
+          const rpeVal = document.getElementById(`rpe-${id}`)?.value;
+          const noteVal = document.getElementById(`note-${id}`)?.value;
+          updateSessionDetails(id, kmVal, rpeVal, noteVal);
+        });
+      });
+    }
+
+    function renderPlanTab() {
+      renderPhasePills();
+      populateWeekDropdown();
+      renderCalendarStrip();
+      renderStatusFilterButtons();
+      renderTaskCards();
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * 5. LIVE CHART & ANALYTICS RENDERING (TAB 2)
+     * -------------------------------------------------------------------------
+     */
+    function computeMetrics() {
+      const totalSessions = state.sessions.length;
+      const doneSessions = state.sessions.filter(s => s.status === "Done");
+      const skippedSessions = state.sessions.filter(s => s.status === "Skipped");
+
+      const runTypes = ["Easy Run (Z2)", "Tempo / Steady", "Long Run (Z2)", "Marathon Race"];
+      const totalRuns = state.sessions.filter(s => runTypes.includes(s.sessionType)).length;
+      const doneRuns = doneSessions.filter(s => runTypes.includes(s.sessionType)).length;
+
+      const plannedKm = state.sessions.reduce((acc, s) => acc + sanitizeNonNegativeNumber(s.targetKm, 0), 0);
+      const completedKm = doneSessions.reduce(
+        (acc, s) => acc + sanitizeNonNegativeNumber(s.actualKm, s.targetKm),
+        0
+      );
+
+      const completionPct = totalSessions > 0 ? (doneSessions.length / totalSessions) * 100 : 0;
+
+      // Weekly aggregation W01–W26
+      const weeklyStats = [];
+      for (let w = 1; w <= 26; w++) {
+        const items = state.sessions.filter(s => s.week === w);
+        const wPlanned = items.reduce((sum, i) => sum + sanitizeNonNegativeNumber(i.targetKm, 0), 0);
+        const wCompleted = items
+          .filter(i => i.status === "Done")
+          .reduce((sum, i) => sum + sanitizeNonNegativeNumber(i.actualKm, i.targetKm), 0);
+        weeklyStats.push({
+          label: `W${String(w).padStart(2, "0")}`,
+          week: w,
+          plannedKm: Math.round(wPlanned * 10) / 10,
+          completedKm: Math.round(wCompleted * 10) / 10
+        });
+      }
+
+      // Phase breakdown
+      const phases = ["Phase 1", "Phase 2", "Phase 3", "Phase 4"];
+      const phaseStats = phases.map(p => {
+        const items = state.sessions.filter(s => s.phase === p);
+        const done = items.filter(s => s.status === "Done").length;
+        const pPlannedKm = items.reduce((sum, i) => sum + sanitizeNonNegativeNumber(i.targetKm, 0), 0);
+        const pCompletedKm = items
+          .filter(i => i.status === "Done")
+          .reduce((sum, i) => sum + sanitizeNonNegativeNumber(i.actualKm, i.targetKm), 0);
+        return {
+          phase: p,
+          phaseName: items[0]?.phaseName || p,
+          total: items.length,
+          done,
+          pct: items.length > 0 ? Math.round((done / items.length) * 1000) / 10 : 0,
+          plannedKm: Math.round(pPlannedKm * 10) / 10,
+          completedKm: Math.round(pCompletedKm * 10) / 10
+        };
+      });
+
+      return {
+        totalSessions,
+        doneCount: doneSessions.length,
+        skippedCount: skippedSessions.length,
+        totalRuns,
+        doneRuns,
+        plannedKm,
+        completedKm,
+        completionPct,
+        weeklyStats,
+        phaseStats
+      };
+    }
+
+    function renderHeaderStats() {
+      const m = computeMetrics();
+      document.getElementById("headerCompletionBadge").textContent = `${m.completionPct.toFixed(1)}%`;
+      document.getElementById("headerSubtext").textContent =
+        `${m.doneCount}/${m.totalSessions} sessions · ${m.completedKm.toFixed(1)}/${m.plannedKm.toFixed(1)} km`;
+    }
+
+    function renderZoomButtons() {
+      document.querySelectorAll(".chart-zoom-btn").forEach(btn => {
+        const z = btn.getAttribute("data-zoom");
+        const active = z === state.chartZoom;
+        btn.className = active
+          ? "chart-zoom-btn py-1.5 rounded-lg text-[11px] font-bold bg-lime-400 text-slate-950 transition cursor-pointer"
+          : "chart-zoom-btn py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition cursor-pointer";
+      });
+    }
+
+    function renderChartTab() {
+      renderZoomButtons();
+      const m = computeMetrics();
+
+      document.getElementById("kpiSessionsDone").textContent = String(m.doneCount);
+      document.getElementById("kpiSessionsTotal").textContent = `/ ${m.totalSessions}`;
+      document.getElementById("kpiCompletionPct").textContent = `${m.completionPct.toFixed(1)}% overall`;
+      document.getElementById("kpiKmDone").textContent = m.completedKm.toFixed(1);
+      document.getElementById("kpiKmPlanned").textContent = `of ${m.plannedKm.toFixed(1)} km planned`;
+      document.getElementById("kpiRunsDone").textContent = String(m.doneRuns);
+      document.getElementById("kpiRunsTotal").textContent = `/ ${m.totalRuns} runs`;
+      document.getElementById("kpiSkippedCount").textContent = String(m.skippedCount);
+
+      // Filter weekly slice based on chartZoom
+      let filteredWeeks = m.weeklyStats;
+      if (state.chartZoom === "W01-W08") filteredWeeks = m.weeklyStats.filter(w => w.week >= 1 && w.week <= 8);
+      else if (state.chartZoom === "W09-W16") filteredWeeks = m.weeklyStats.filter(w => w.week >= 9 && w.week <= 16);
+      else if (state.chartZoom === "W17-W26") filteredWeeks = m.weeklyStats.filter(w => w.week >= 17 && w.week <= 26);
+
+      const labels = filteredWeeks.map(w => w.label);
+      const plannedData = filteredWeeks.map(w => w.plannedKm);
+      const completedData = filteredWeeks.map(w => w.completedKm);
+
+      if (typeof Chart !== "undefined") {
+        const weeklyCtx = document.getElementById("weeklyMileageChart").getContext("2d");
+        if (weeklyChartInstance) {
+          weeklyChartInstance.destroy();
+        }
+        weeklyChartInstance = new Chart(weeklyCtx, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Planned km",
+                data: plannedData,
+                backgroundColor: "rgba(148, 163, 184, 0.35)",
+                borderColor: "rgba(148, 163, 184, 0.75)",
+                borderWidth: 1,
+                borderRadius: 6
+              },
+              {
+                label: "Completed km",
+                data: completedData,
+                backgroundColor: "rgba(163, 230, 53, 0.85)",
+                borderColor: "#a3e635",
+                borderWidth: 1,
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { color: "#cbd5e1", font: { size: 11, family: "Inter" } }
+              }
+            },
+            scales: {
+              x: {
+                ticks: { color: "#94a3b8", font: { size: 10, family: "JetBrains Mono" } },
+                grid: { color: "rgba(51, 65, 85, 0.35)" }
+              },
+              y: {
+                beginAtZero: true,
+                ticks: { color: "#94a3b8", font: { size: 10, family: "JetBrains Mono" } },
+                grid: { color: "rgba(51, 65, 85, 0.35)" }
+              }
+            }
+          }
+        });
+
+        const phaseCtx = document.getElementById("phaseProgressChart").getContext("2d");
+        if (phaseChartInstance) {
+          phaseChartInstance.destroy();
+        }
+        phaseChartInstance = new Chart(phaseCtx, {
+          type: "bar",
+          data: {
+            labels: m.phaseStats.map(p => `${p.phase}: ${p.phaseName}`),
+            datasets: [
+              {
+                label: "Completion %",
+                data: m.phaseStats.map(p => p.pct),
+                backgroundColor: ["#a3e635", "#34d399", "#38bdf8", "#fbbf24"],
+                borderRadius: 8
+              }
+            ]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              x: {
+                min: 0,
+                max: 100,
+                ticks: {
+                  color: "#94a3b8",
+                  font: { size: 10, family: "JetBrains Mono" },
+                  callback: val => `${val}%`
+                },
+                grid: { color: "rgba(51, 65, 85, 0.35)" }
+              },
+              y: {
+                ticks: { color: "#e2e8f0", font: { size: 10, family: "Inter" } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+
+      // Phase summary cards
+      document.getElementById("phaseBreakdownCards").innerHTML = m.phaseStats.map(p => `
+        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-white">${p.phase} · ${p.phaseName}</div>
+            <div class="text-[11px] text-slate-400 tabular-nums-mono mt-0.5">
+              ${p.done}/${p.total} sessions · ${p.completedKm.toFixed(1)}/${p.plannedKm.toFixed(1)} km
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold tabular-nums-mono bg-slate-950 text-lime-300 border border-slate-800">
+            ${p.pct.toFixed(1)}%
+          </span>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      renderHeaderStats();
+      if (state.activeTab === "plan") {
+        renderPlanTab();
+      } else {
+        renderChartTab();
+      }
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * 6. EVENT WIRING & INITIALIZATION
+     * -------------------------------------------------------------------------
+     */
+    function bindEvents() {
+      document.getElementById("unlockBtn").addEventListener("click", () => setUnlocked(true));
+      document.getElementById("lockBtn").addEventListener("click", () => setUnlocked(false));
+
+      document.getElementById("tabPlanBtn").addEventListener("click", () => switchTab("plan"));
+      document.getElementById("tabChartBtn").addEventListener("click", () => switchTab("chart"));
+
+      document.getElementById("dismissBannerBtn").addEventListener("click", hideBanner);
+
+      // Phase filter pills
+      document.querySelectorAll(".phase-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedPhase = btn.getAttribute("data-phase");
+          state.selectedDate = null;
+          renderPlanTab();
+        });
+      });
+
+      // Week dropdown & prev/next stepper
+      document.getElementById("weekSelect").addEventListener("change", (e) => {
+        const wNum = Number(e.target.value);
+        if (Number.isFinite(wNum) && wNum >= 1 && wNum <= 26) {
+          state.selectedWeek = wNum;
+          state.selectedDate = null;
+          renderPlanTab();
+        }
+      });
+
+      document.getElementById("prevWeekBtn").addEventListener("click", () => {
+        if (state.selectedWeek > 1) {
+          state.selectedWeek -= 1;
+          state.selectedDate = null;
+          renderPlanTab();
+        }
+      });
+
+      document.getElementById("nextWeekBtn").addEventListener("click", () => {
+        if (state.selectedWeek < 26) {
+          state.selectedWeek += 1;
+          state.selectedDate = null;
+          renderPlanTab();
+        }
+      });
+
+      document.getElementById("showAllWeekTasksBtn").addEventListener("click", () => {
+        state.selectedDate = null;
+        renderCalendarStrip();
+        renderTaskCards();
+      });
+
+      // Status filter pills
+      document.querySelectorAll(".status-filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.statusFilter = btn.getAttribute("data-status-filter");
+          renderStatusFilterButtons();
+          renderTaskCards();
+        });
+      });
+
+      // Chart zoom buttons
+      document.querySelectorAll(".chart-zoom-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.chartZoom = btn.getAttribute("data-zoom");
+          renderChartTab();
+        });
+      });
+
+      // System / Edge-Case Modal
+      const sysModal = document.getElementById("systemModal");
+      document.getElementById("systemModalBtn").addEventListener("click", () => {
+        sysModal.classList.remove("hidden");
+      });
+      document.getElementById("closeSystemModalBtn").addEventListener("click", () => {
+        sysModal.classList.add("hidden");
+      });
+
+      document.getElementById("resetPlanDataBtn").addEventListener("click", () => {
+        state.sessions = cloneDefaultSessions();
+        state.selectedPhase = "ALL";
+        state.selectedWeek = 1;
+        state.selectedDate = null;
+        state.statusFilter = "ALL";
+        saveSessionsToStorage();
+        sysModal.classList.add("hidden");
+        renderAll();
+        showBanner("Plan data reset to default 130 sessions & W01 sample progress.");
+      });
+
+      document.getElementById("simulateCorruptBtn").addEventListener("click", () => {
+        try {
+          localStorage.setItem(STORAGE_KEY, "{corrupted-json-test");
+          loadSessionsFromStorage();
+          sysModal.classList.add("hidden");
+          renderAll();
+        } catch (err) {
+          state.sessions = cloneDefaultSessions();
+          sysModal.classList.add("hidden");
+          renderAll();
+          showBanner("Simulated error handled safely with clean fallback data.");
+        }
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSessionsFromStorage();
+      bindEvents();
+      switchTab("plan");
+    });
+  </script>
+</body>
+</html>
